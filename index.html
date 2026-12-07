@@ -266,7 +266,7 @@
       <!-- iframe views are created here by JS -->
       <div class="loader" id="loader"><div class="spin"></div><div id="loaderTxt">Loading&hellip;</div></div>
       <div class="mf-note" id="mfNote">
-        <span>MetaForge not showing?</span>
+        <span>Metadata Generator not showing?</span>
         <a href="https://metaforge-studio.tiiny.site/" target="_blank" rel="noopener">Open it</a>
         <button id="mfNoteX" aria-label="Dismiss">&times;</button>
       </div>
@@ -292,10 +292,10 @@ const IC = {
 };
 const MODULES = [
   {id:"dashboard", name:"Dashboard", icon:"dash", group:null},
-  {id:"vectorforge", name:"VectorForge", icon:"vector", group:"Design Studio",
+  {id:"vectorforge", name:"Vector Generator", icon:"vector", group:"Design Studio",
    url:"https://snkjosim246-ctrl.github.io/vectorforge/", tint:"#f3e3bb", tc:"#8a6414",
    desc:"Text-to-vector and image tracing — stock-ready SVG and EPS files."},
-  {id:"psd", name:"PSD Studio Pro", icon:"layers", group:"Design Studio",
+  {id:"psd", name:"PSD Generator", icon:"layers", group:"Design Studio",
    url:"https://snkjosim246-ctrl.github.io/psd-studio/", tint:"#e2e5fb", tc:"#41489e",
    desc:"Prompt-to-poster designs with real editable Photoshop text layers."},
   {id:"halftone", name:"Halftone Generator", icon:"halftone", group:"Design Studio",
@@ -304,13 +304,13 @@ const MODULES = [
   {id:"texture", name:"Texture Generator", icon:"texture", group:"Design Studio",
    url:"https://snkjosim246-ctrl.github.io/texture-generator/", tint:"#d9f0e4", tc:"#1d6b41",
    desc:"Original procedural textures and backgrounds, generated in seconds."},
-  {id:"calendar", name:"Calendar Studio", icon:"calendar", group:"Calendar & Planner",
+  {id:"calendar", name:"Calendar Generator", icon:"calendar", group:"Calendar & Planner",
    url:"https://snkjosim246-ctrl.github.io/calendar-generator/", tint:"#fdeeda", tc:"#96660f",
    desc:"Full 12-month calendar sets from one prompt — exact dates, vector files."},
-  {id:"metaforge", name:"MetaForge Studio", icon:"forge", group:"Stock Tools",
+  {id:"metaforge", name:"Metadata Generator", icon:"forge", group:"Stock Tools",
    url:"https://metaforge-studio.tiiny.site/", tint:"#e6e0fa", tc:"#51389e",
    desc:"Stock titles, descriptions and exactly 45 keywords for your uploads."},
-  {id:"flow", name:"Flow Studio", icon:"flow", group:"Optimization & Video",
+  {id:"flow", name:"Motion Video Generator", icon:"flow", group:"Optimization & Video",
    url:"https://snkjosim246-ctrl.github.io/flow-studio/", tint:"#d8ecfb", tc:"#155e8a",
    desc:"Seamless looping motion backgrounds in 4K for stock sites."},
   {id:"upscaler", name:"Image Upscaler", icon:"upscale", group:"Optimization & Video", badge:"New",
@@ -409,9 +409,9 @@ function ensureView(m) {
         const fb = document.createElement("div");
         fb.className = "fallback on";
         fb.innerHTML = '<div class="fcard"><div class="fic">' + IC.forge + '</div>' +
-          '<h3>MetaForge Studio</h3>' +
-          '<p>MetaForge lives on its own site and could not be framed inside the studio. Open it in a full tab — it works exactly the same there.</p>' +
-          '<a href="' + m.url + '" target="_blank" rel="noopener">Open MetaForge Studio</a></div>';
+          '<h3>Metadata Generator</h3>' +
+          '<p>The Metadata Generator lives on its own site and could not be framed inside the studio. Open it in a full tab — it works exactly the same there.</p>' +
+          '<a href="' + m.url + '" target="_blank" rel="noopener">Open Metadata Generator</a></div>';
         sec.appendChild(fb);
         if (current === "metaforge") loader.classList.remove("on");
       }
