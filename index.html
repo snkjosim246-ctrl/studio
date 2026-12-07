@@ -34,19 +34,54 @@
   .brand .bname{font-size:15.5px; font-weight:700; color:#fff; line-height:1.15; letter-spacing:.2px}
   .brand .bsub{font-size:9.5px; font-weight:600; letter-spacing:2.6px; color:var(--sb-dim); margin-top:2px}
   .brand .top-avatar{display:none}
-  .nav{flex:1; overflow-y:auto; padding:6px 0 10px; scrollbar-width:thin; scrollbar-color:#2c2f3c transparent}
-  .nav::-webkit-scrollbar{width:5px}
-  .nav::-webkit-scrollbar-thumb{background:#2c2f3c;border-radius:3px}
-  .nav-group{font-size:10px; font-weight:700; letter-spacing:2.2px; text-transform:uppercase; color:var(--sb-faint); padding:16px 22px 6px}
-  .nav-subgroup{font-size:9.5px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:var(--gold); opacity:.85; padding:10px 22px 4px 34px}
-  .nav-item.sub{margin-left:24px; width:calc(100% - 36px); font-size:13px}
+  .nav{flex:1; overflow-y:auto; overflow-x:hidden; padding:4px 0 12px; scrollbar-width:thin; scrollbar-color:#2c2f3c transparent}
+  .nav::-webkit-scrollbar{width:4px}
+  .nav::-webkit-scrollbar-thumb{background:#2c2f3c;border-radius:2px}
+  .nav::-webkit-scrollbar-thumb:hover{background:#3d415a}
+  /* search box — fixed under the brand header, never scrolls away */
+  .nav-search{
+    display:flex; align-items:center; gap:8px; margin:2px 14px 6px; padding:0 10px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:9px;
+  }
+  .nav-search svg{width:15px; height:15px; flex:0 0 15px; color:var(--sb-dim)}
+  .nav-search input{
+    flex:1; min-width:0; background:transparent; border:0; outline:0; color:#fff;
+    font:inherit; font-size:13px; padding:8px 0;
+  }
+  .nav-search input::placeholder{color:var(--sb-faint)}
+  .nav-search .ns-clear{
+    flex:0 0 20px; width:20px; height:20px; border:0; border-radius:50%; cursor:pointer;
+    background:rgba(255,255,255,.1); color:var(--sb-text); font-size:14px; line-height:1;
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .nav-search .ns-clear:hover{background:rgba(255,255,255,.18); color:#fff}
+  /* collapsible category headers (buttons) */
+  .nav-group{
+    display:flex; align-items:center; gap:6px; width:100%; background:transparent; border:0;
+    cursor:pointer; font-family:inherit; text-align:left;
+    font-size:10px; font-weight:700; letter-spacing:2.2px; text-transform:uppercase;
+    color:var(--sb-faint); padding:13px 16px 5px 22px;
+  }
+  .nav-group:hover{color:#a6aac0}
+  .nav-group .gname{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .nav-group .chev{width:13px; height:13px; flex:0 0 13px; color:var(--sb-faint); transition:transform .18s ease}
+  .nav-cat.collapsed .nav-group .chev{transform:rotate(-90deg)}
+  .nav-cat.collapsed .nav-cat-body{display:none}
+  .nav.filtering .nav-cat-body{display:block}
+  .nav.filtering .nav-group{cursor:default}
+  .nav.filtering .nav-group .chev{visibility:hidden}
+  .nav-cat.hide,.nav-item.hide,.nav-subgroup.hide{display:none}
+  .nav-empty{padding:14px 22px; font-size:12.5px; color:var(--sb-dim); display:none}
+  .nav-empty.on{display:block}
+  .nav-subgroup{font-size:9.5px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:var(--gold); opacity:.85; padding:8px 22px 3px 34px}
+  .nav-item.sub{margin-left:22px; width:calc(100% - 32px); font-size:12.8px}
   .nav-item{
-    display:flex; align-items:center; gap:11px; margin:2px 12px; padding:9px 12px;
-    border-radius:10px; cursor:pointer; color:var(--sb-text); font-size:13.5px; font-weight:500;
-    border:1px solid transparent; background:transparent; width:calc(100% - 24px); text-align:left;
+    display:flex; align-items:center; gap:9px; margin:1px 10px; padding:7px 10px;
+    border-radius:9px; cursor:pointer; color:var(--sb-text); font-size:13px; font-weight:500;
+    border:1px solid transparent; background:transparent; width:calc(100% - 20px); text-align:left;
     font-family:inherit; transition:background .15s,color .15s;
   }
-  .nav-item svg{width:20px; height:20px; flex:0 0 20px; color:#9aa0b6; transition:color .15s}
+  .nav-item svg{width:18px; height:18px; flex:0 0 18px; color:#9aa0b6; transition:color .15s}
   .nav-item:hover{background:rgba(255,255,255,.045); color:#fff}
   .nav-item:hover svg{color:#d7dae4}
   .nav-item.active{background:var(--sb-pill); color:#fff; border-color:rgba(255,255,255,.05);
@@ -71,6 +106,16 @@
   .profile .pname{font-size:14px; font-weight:600; color:#fff; line-height:1.2}
   .profile .psub{font-size:11.5px; color:var(--sb-dim); display:flex; align-items:center; gap:5px; margin-top:1px}
   .profile .psub i{width:6px; height:6px; border-radius:50%; background:var(--green); display:inline-block}
+  /* mobile drawer chrome (button + scrim are desktop-hidden) */
+  .menu-btn{
+    display:none; align-items:center; justify-content:center; width:38px; height:38px; flex:0 0 38px;
+    border:1px solid #dcdee5; background:#fff; border-radius:9px; cursor:pointer; color:var(--ink);
+  }
+  .menu-btn svg{width:20px; height:20px}
+  .scrim{
+    display:none; position:fixed; inset:0; background:rgba(10,11,16,.55); z-index:40;
+    opacity:0; transition:opacity .22s ease;
+  }
   /* ============ MAIN ============ */
   .main{flex:1; display:flex; flex-direction:column; min-width:0}
   .topbar{
@@ -193,24 +238,23 @@
   /* ============ MOBILE ============ */
   @media (max-width:900px){
     body{flex-direction:column}
-    .sidebar{width:100%; flex:0 0 auto}
-    .brand{padding:11px 14px 9px}
-    .brand .mark{width:33px;height:33px;flex-basis:33px;border-radius:9px}
-    .brand .bname{font-size:14px}
+    /* sidebar becomes an off-canvas drawer with the full vertical nav inside */
+    .sidebar{
+      position:fixed; top:0; left:0; bottom:0; width:282px; flex:none; z-index:50;
+      transform:translateX(-105%); transition:transform .24s ease;
+      box-shadow:0 0 44px rgba(0,0,0,.4);
+    }
+    body.nav-open .sidebar{transform:none}
+    body.nav-open .scrim{display:block; opacity:1}
+    .menu-btn{display:flex}
+    .brand{padding:14px 16px 11px}
     .brand .top-avatar{display:block; margin-left:auto; position:relative}
     .brand .top-avatar img{width:34px;height:34px;border-radius:50%;object-fit:cover;display:block;
       border:2px solid rgba(255,255,255,.16)}
     .brand .top-avatar i{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;
       background:var(--green);border:2px solid #12141b}
-    .nav{display:flex; overflow-x:auto; overflow-y:hidden; padding:4px 8px 10px; gap:2px;
-      scrollbar-width:none}
-    .nav::-webkit-scrollbar{display:none}
-    .nav-group{display:none}
-    .nav-subgroup{display:none}
-    .nav-item{width:auto; margin:0; padding:8px 12px; flex:0 0 auto; border-radius:20px; font-size:12.8px}
-    .nav-item.sub{margin-left:0; width:auto; font-size:12.8px}
-    .nav-item svg{width:17px;height:17px;flex-basis:17px}
-    .profile{display:none}
+    .nav{display:block; overflow-y:auto; overflow-x:hidden; padding:4px 0 12px}
+    .profile{display:flex}
     .topbar{height:50px; flex-basis:50px; padding:0 14px}
     .topbar .ttl{font-size:15px}
     .topbar .crumb{display:none}
@@ -229,6 +273,7 @@
 <body>
 
 <!-- ================= SIDEBAR ================= -->
+<div class="scrim" id="scrim"></div>
 <aside class="sidebar">
   <div class="brand">
     <div class="mark">
@@ -242,6 +287,12 @@
       <img src="data:image/jpeg;base64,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" alt="Jasim">
       <i></i>
     </div>
+  </div>
+
+  <div class="nav-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+    <input type="text" id="navSearch" placeholder="Search tools&hellip;" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search tools">
+    <button class="ns-clear" id="navSearchClear" type="button" aria-label="Clear search" style="display:none">&times;</button>
   </div>
 
   <nav class="nav" id="nav"><!-- built by JS --></nav>
@@ -264,6 +315,9 @@
 <!-- ================= MAIN ================= -->
 <div class="main">
   <header class="topbar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
     <div>
       <div class="crumb">JASIM&rsquo;S CREATIVE TOOLS</div>
       <div class="ttl" id="topTitle">Dashboard</div>
@@ -383,35 +437,128 @@ const loaderTxt = document.getElementById("loaderTxt");
 const views = { dashboard: document.getElementById("view-dashboard") };
 let current = null;
 
-/* ---- build sidebar ---- */
-let lastGroup = undefined, lastSub = undefined;
-MODULES.forEach(m => {
-  if (m.group !== lastGroup) {
-    if (m.group) {
-      const g = document.createElement("div");
-      g.className = "nav-group"; g.textContent = m.group;
-      nav.appendChild(g);
-    }
-    lastGroup = m.group;
-    lastSub = undefined;
-  }
-  const sub = m.sub || null;
-  if (sub !== lastSub) {
-    if (sub) {
-      const s = document.createElement("div");
-      s.className = "nav-subgroup"; s.textContent = sub;
-      nav.appendChild(s);
-    }
-    lastSub = sub;
-  }
+/* ---- build sidebar ----
+   Categories are collapsible (open/closed state persists in localStorage)
+   and the nav scrolls independently between the fixed brand/search header
+   and the pinned profile footer, so the sidebar scales to ~30 tools. */
+const NAV_STORE = "studio_nav_collapsed_v1";
+let collapsedCats = new Set();
+try { collapsedCats = new Set(JSON.parse(localStorage.getItem(NAV_STORE) || "[]")); } catch (e) {}
+function saveCollapsed() {
+  try { localStorage.setItem(NAV_STORE, JSON.stringify([...collapsedCats])); } catch (e) {}
+}
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const catEls = {};   /* group name -> {cat, head, body, subs[]} */
+let curCat = null, curBody = null, curSubEl = null;
+function navItem(m, parent) {
   const b = document.createElement("button");
-  b.className = "nav-item" + (sub ? " sub" : ""); b.dataset.id = m.id; b.type = "button";
+  b.className = "nav-item" + (m.sub ? " sub" : ""); b.dataset.id = m.id; b.type = "button";
   b.innerHTML = IC[m.icon] + '<span class="lbl">' + m.name + '</span>' +
     (m.badge ? '<span class="badge-new">' + m.badge + '</span>' : '');
   b.addEventListener("click", () => activate(m.id));
-  nav.appendChild(b);
+  parent.appendChild(b);
   m.navEl = b;
+}
+MODULES.forEach(m => {
+  if (!m.group) { navItem(m, nav); return; }
+  if (m.group !== curCat) {
+    curCat = m.group;
+    const gname = m.group;
+    const cat = document.createElement("div");
+    cat.className = "nav-cat" + (collapsedCats.has(gname) ? " collapsed" : "");
+    cat.dataset.group = gname;
+    const head = document.createElement("button");
+    head.className = "nav-group"; head.type = "button";
+    head.setAttribute("aria-expanded", String(!collapsedCats.has(gname)));
+    head.innerHTML = '<span class="gname">' + gname + '</span>' + CHEV;
+    head.addEventListener("click", () => {
+      if (nav.classList.contains("filtering")) return;
+      const closed = cat.classList.toggle("collapsed");
+      head.setAttribute("aria-expanded", String(!closed));
+      if (closed) collapsedCats.add(gname); else collapsedCats.delete(gname);
+      saveCollapsed();
+    });
+    curBody = document.createElement("div");
+    curBody.className = "nav-cat-body";
+    cat.appendChild(head); cat.appendChild(curBody);
+    nav.appendChild(cat);
+    catEls[curCat] = { cat, head, body: curBody, subs: [] };
+    curSubEl = null;
+  }
+  const sub = m.sub || null;
+  if (sub && (!curSubEl || curSubEl.dataset.sub !== sub)) {
+    curSubEl = document.createElement("div");
+    curSubEl.className = "nav-subgroup"; curSubEl.textContent = sub; curSubEl.dataset.sub = sub;
+    curBody.appendChild(curSubEl);
+    catEls[curCat].subs.push(curSubEl);
+  }
+  if (!sub) curSubEl = null;
+  m.subEl = sub ? curSubEl : null;
+  navItem(m, curBody);
 });
+const navEmpty = document.createElement("div");
+navEmpty.className = "nav-empty"; navEmpty.textContent = "No tools match your search.";
+nav.appendChild(navEmpty);
+
+/* Expand the category that contains a module (used when it becomes active). */
+function expandCatFor(m) {
+  if (!m || !m.group) return;
+  const rec = catEls[m.group];
+  if (!rec) return;
+  if (rec.cat.classList.contains("collapsed")) {
+    rec.cat.classList.remove("collapsed");
+    rec.head.setAttribute("aria-expanded", "true");
+    collapsedCats.delete(m.group);
+    saveCollapsed();
+  }
+}
+
+/* ---- sidebar search / filter ----
+   Typing filters modules by name across all categories; matching
+   categories auto-expand while filtering, clearing restores the
+   persisted collapse state. */
+const navSearch = document.getElementById("navSearch");
+const navSearchClear = document.getElementById("navSearchClear");
+function applyNavFilter() {
+  const q = navSearch.value.trim().toLowerCase();
+  navSearchClear.style.display = q ? "" : "none";
+  if (!q) {
+    nav.classList.remove("filtering");
+    MODULES.forEach(m => m.navEl && m.navEl.classList.remove("hide"));
+    Object.values(catEls).forEach(r => {
+      r.cat.classList.remove("hide");
+      r.subs.forEach(s => s.classList.remove("hide"));
+    });
+    navEmpty.classList.remove("on");
+    return;
+  }
+  nav.classList.add("filtering");
+  let anyVisible = false;
+  MODULES.forEach(m => {
+    const hay = (m.name + " " + (m.sub || "") + " " + (m.group || "")).toLowerCase();
+    const hit = hay.includes(q);
+    if (m.navEl) m.navEl.classList.toggle("hide", !hit);
+    if (hit) anyVisible = true;
+  });
+  Object.entries(catEls).forEach(([g, r]) => {
+    const inCat = MODULES.filter(m => m.group === g);
+    r.cat.classList.toggle("hide", !inCat.some(m => m.navEl && !m.navEl.classList.contains("hide")));
+    r.subs.forEach(s => {
+      const inSub = inCat.filter(m => (m.sub || null) === s.dataset.sub);
+      s.classList.toggle("hide", !inSub.some(m => m.navEl && !m.navEl.classList.contains("hide")));
+    });
+  });
+  navEmpty.classList.toggle("on", !anyVisible);
+}
+navSearch.addEventListener("input", applyNavFilter);
+navSearchClear.addEventListener("click", () => { navSearch.value = ""; applyNavFilter(); navSearch.focus(); });
+
+/* ---- mobile drawer ---- */
+const menuBtn = document.getElementById("menuBtn");
+const scrim = document.getElementById("scrim");
+function closeDrawer() { document.body.classList.remove("nav-open"); }
+if (menuBtn) menuBtn.addEventListener("click", () => document.body.classList.toggle("nav-open"));
+if (scrim) scrim.addEventListener("click", closeDrawer);
 
 /* ---- build dashboard cards ---- */
 /* Dashboard cards are generated from the same MODULES array, grouped by category.
@@ -477,6 +624,10 @@ function activate(id) {
   const m = MODULES.find(x => x.id === id) || MODULES[0];
   current = m.id;
   MODULES.forEach(x => x.navEl && x.navEl.classList.toggle("active", x.id === m.id));
+  expandCatFor(m);
+  if (m.navEl && nav.scrollHeight > nav.clientHeight) {
+    try { m.navEl.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  }
   Object.entries(views).forEach(([k, v]) => v.classList.toggle("active", k === m.id));
   if (m.id === "dashboard") {
     topTitle.textContent = "Dashboard";
@@ -493,6 +644,7 @@ function activate(id) {
     }
   }
   try { history.replaceState(null, "", "#" + m.id); } catch (e) {}
+  closeDrawer();
   document.querySelector(".main").scrollTop = 0;
 }
 const startHash = (location.hash || "#dashboard").slice(1);
