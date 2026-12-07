@@ -38,6 +38,8 @@
   .nav::-webkit-scrollbar{width:5px}
   .nav::-webkit-scrollbar-thumb{background:#2c2f3c;border-radius:3px}
   .nav-group{font-size:10px; font-weight:700; letter-spacing:2.2px; text-transform:uppercase; color:var(--sb-faint); padding:16px 22px 6px}
+  .nav-subgroup{font-size:9.5px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:var(--gold); opacity:.85; padding:10px 22px 4px 34px}
+  .nav-item.sub{margin-left:24px; width:calc(100% - 36px); font-size:13px}
   .nav-item{
     display:flex; align-items:center; gap:11px; margin:2px 12px; padding:9px 12px;
     border-radius:10px; cursor:pointer; color:var(--sb-text); font-size:13.5px; font-weight:500;
@@ -122,6 +124,7 @@
     padding:4.5px 11px; border-radius:20px; white-space:nowrap}
   .welcome .chip.ghost{background:rgba(255,255,255,.1); color:#e8eaf1; border:1px solid rgba(255,255,255,.16)}
   .dash h2{font-size:13px; font-weight:800; letter-spacing:1.8px; color:#8b8fa0; margin:4px 0 13px}
+  .dash h3.subhead{font-size:12px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; color:#9a7b1e; margin:2px 0 11px}
   .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:14px; margin-bottom:26px}
   .card{
     background:#fff; border:1px solid var(--card-line); border-radius:14px; padding:18px;
@@ -203,7 +206,9 @@
       scrollbar-width:none}
     .nav::-webkit-scrollbar{display:none}
     .nav-group{display:none}
+    .nav-subgroup{display:none}
     .nav-item{width:auto; margin:0; padding:8px 12px; flex:0 0 auto; border-radius:20px; font-size:12.8px}
+    .nav-item.sub{margin-left:0; width:auto; font-size:12.8px}
     .nav-item svg{width:17px;height:17px;flex-basis:17px}
     .profile{display:none}
     .topbar{height:50px; flex-basis:50px; padding:0 14px}
@@ -333,9 +338,15 @@ const IC = {
 };
 const MODULES = [
   {id:"dashboard", name:"Dashboard", icon:"dash", group:null},
-  {id:"vectorforge", name:"Vector Generator", icon:"vector", group:"Design Studio",
-   url:"https://snkjosim246-ctrl.github.io/vectorforge/", tint:"#f3e3bb", tc:"#8a6414",
-   desc:"Text-to-vector and image tracing — stock-ready SVG and EPS files."},
+  {id:"vectortext", name:"Text to Vector", icon:"vector", group:"Design Studio", sub:"Vector Tools",
+   url:"https://snkjosim246-ctrl.github.io/vectorforge/?mode=text", tint:"#f3e3bb", tc:"#8a6414",
+   desc:"Turn a text prompt into clean, editable vector artwork — stock-ready SVG and EPS files."},
+  {id:"vectorimage", name:"Image to Vector", icon:"image", group:"Design Studio", sub:"Vector Tools",
+   url:"https://snkjosim246-ctrl.github.io/vectorforge/?mode=image", tint:"#f3e3bb", tc:"#8a6414",
+   desc:"Trace a photo or logo into smooth vector paths you can edit, recolour and scale."},
+  {id:"vectoricons", name:"Icon Generator", icon:"dash", group:"Design Studio", sub:"Vector Tools",
+   url:"https://snkjosim246-ctrl.github.io/vectorforge/?mode=icons", tint:"#f3e3bb", tc:"#8a6414",
+   desc:"Generate matching icon sets in one consistent style, ready for stock."},
   {id:"psd", name:"PSD Generator", icon:"layers", group:"Design Studio",
    url:"https://snkjosim246-ctrl.github.io/psd-studio/", tint:"#e2e5fb", tc:"#41489e",
    desc:"Prompt-to-poster designs with real editable Photoshop text layers."},
@@ -373,7 +384,7 @@ const views = { dashboard: document.getElementById("view-dashboard") };
 let current = null;
 
 /* ---- build sidebar ---- */
-let lastGroup = undefined;
+let lastGroup = undefined, lastSub = undefined;
 MODULES.forEach(m => {
   if (m.group !== lastGroup) {
     if (m.group) {
@@ -382,9 +393,19 @@ MODULES.forEach(m => {
       nav.appendChild(g);
     }
     lastGroup = m.group;
+    lastSub = undefined;
+  }
+  const sub = m.sub || null;
+  if (sub !== lastSub) {
+    if (sub) {
+      const s = document.createElement("div");
+      s.className = "nav-subgroup"; s.textContent = sub;
+      nav.appendChild(s);
+    }
+    lastSub = sub;
   }
   const b = document.createElement("button");
-  b.className = "nav-item"; b.dataset.id = m.id; b.type = "button";
+  b.className = "nav-item" + (sub ? " sub" : ""); b.dataset.id = m.id; b.type = "button";
   b.innerHTML = IC[m.icon] + '<span class="lbl">' + m.name + '</span>' +
     (m.badge ? '<span class="badge-new">' + m.badge + '</span>' : '');
   b.addEventListener("click", () => activate(m.id));
@@ -402,9 +423,20 @@ catOrder.forEach(cat => {
   const h = document.createElement("h2");
   h.textContent = cat.toUpperCase();
   dashCats.appendChild(h);
-  const g = document.createElement("div");
-  g.className = "grid";
+  let curSub = undefined, g = null;
   MODULES.filter(m => m.url && m.group === cat).forEach(m => {
+    const sub = m.sub || null;
+    if (sub !== curSub) {
+      if (sub) {
+        const sh = document.createElement("h3");
+        sh.className = "subhead"; sh.textContent = sub;
+        dashCats.appendChild(sh);
+      }
+      g = document.createElement("div");
+      g.className = "grid";
+      dashCats.appendChild(g);
+      curSub = sub;
+    }
     const c = document.createElement("div");
     c.className = "card";
     c.innerHTML = '<div class="ic" style="background:' + m.tint + ';color:' + m.tc + '">' + IC[m.icon] + '</div>' +
@@ -413,7 +445,6 @@ catOrder.forEach(cat => {
     c.querySelector(".go").addEventListener("click", () => activate(m.id));
     g.appendChild(c);
   });
-  dashCats.appendChild(g);
 });
 const soonGrid = document.getElementById("soonGrid");
 SOON.forEach(s => {
