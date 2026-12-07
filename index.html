@@ -165,6 +165,50 @@
   .soon-badge{font-size:9.5px; font-weight:800; letter-spacing:.8px; color:#7a6a35; background:#f7ecc8;
     padding:3px 8px; border-radius:12px; text-transform:uppercase}
   .card .toprow{display:flex; align-items:flex-start; justify-content:space-between}
+  /* ============ GEMINI KEY PANEL ============ */
+  .keypanel{
+    background:#fff; border:1px solid var(--card-line); border-radius:16px;
+    padding:18px 20px; margin-bottom:24px; box-shadow:0 2px 8px rgba(23,24,29,.04);
+  }
+  .kp-top{display:flex; align-items:center; gap:13px; margin-bottom:13px}
+  .kp-ic{
+    width:42px; height:42px; flex:0 0 42px; border-radius:11px; background:#fdf3dd; color:var(--gold2);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .kp-ic svg{width:23px; height:23px}
+  .kp-top h3{font-size:15px; font-weight:700}
+  .kp-top p{font-size:12.5px; color:var(--ink-dim); margin-top:1px}
+  .kp-state{
+    margin-left:auto; font-size:11.5px; font-weight:700; padding:5px 11px; border-radius:20px;
+    background:#eef0f3; color:#7a7e8c; white-space:nowrap;
+  }
+  .kp-state.on{background:#e2f6e9; color:#14663a}
+  .kp-row{display:flex; gap:9px}
+  .kp-row input{
+    flex:1; min-width:0; font:inherit; font-size:13.5px; padding:10px 13px;
+    border:1px solid #d8dae1; border-radius:9px; background:#fbfbfc; color:var(--ink);
+  }
+  .kp-row input:focus{outline:2px solid rgba(201,146,46,.45); border-color:var(--gold2); background:#fff}
+  .kp-save{
+    background:#17181d; color:#fff; border:0; font:inherit; font-size:13px; font-weight:600;
+    padding:10px 18px; border-radius:9px; cursor:pointer;
+  }
+  .kp-save:hover{background:#26282f}
+  .kp-remove{
+    background:#fff; color:#9c352b; border:1px solid #e3c4c0; font:inherit; font-size:13px;
+    font-weight:600; padding:10px 15px; border-radius:9px; cursor:pointer;
+  }
+  .kp-remove:hover{background:#fdf0ef}
+  .kp-note{font-size:12px; color:#9a9eac; margin-top:10px}
+  /* sidebar footer key button */
+  .key-btn{
+    margin-left:auto; flex:0 0 36px; width:36px; height:36px; border-radius:10px; cursor:pointer;
+    border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:#c9ccd8;
+    display:flex; align-items:center; justify-content:center; transition:background .15s,color .15s;
+  }
+  .key-btn:hover{background:rgba(255,255,255,.1); color:var(--gold)}
+  .key-btn svg{width:18px; height:18px}
+  .key-btn.has-key{color:var(--gold); border-color:rgba(232,182,76,.45)}
   /* ============ MOBILE ============ */
   @media (max-width:900px){
     body{flex-direction:column}
@@ -193,6 +237,9 @@
     .welcome{flex-wrap:wrap; padding:18px}
     .welcome .chips{margin-left:0; flex-direction:row; align-items:center}
     .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+    .kp-row{flex-wrap:wrap}
+    .kp-row input{flex:1 1 100%}
+    .kp-state{white-space:normal}
   }
 </style>
 </head>
@@ -225,6 +272,9 @@
       <div class="pname">Jasim</div>
       <div class="psub"><i></i>Online &middot; Stock Creator</div>
     </div>
+    <button class="key-btn" id="keyBtn" type="button" title="Gemini API Key" aria-label="Gemini API Key">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9.5-9.5"/><path d="M15.5 7.5 19 11"/><path d="M18 4.5 21 7.5"/></svg>
+    </button>
   </div>
 </aside>
 
@@ -257,6 +307,24 @@
             <span class="chip">8 LIVE TOOLS</span>
             <span class="chip ghost">2 COMING SOON</span>
           </div>
+        </div>
+        <div class="keypanel" id="keyPanel">
+          <div class="kp-top">
+            <div class="kp-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9.5-9.5"/><path d="M15.5 7.5 19 11"/><path d="M18 4.5 21 7.5"/></svg>
+            </div>
+            <div>
+              <h3>Gemini API Key</h3>
+              <p>Used by the Vector, PSD, Calendar and Halftone tools.</p>
+            </div>
+            <span class="kp-state" id="keyState">Not saved</span>
+          </div>
+          <div class="kp-row">
+            <input type="password" id="keyInput" placeholder="Paste your Gemini API key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gemini API key">
+            <button class="kp-save" id="keySave" type="button">Save</button>
+            <button class="kp-remove" id="keyRemove" type="button" style="display:none">Remove</button>
+          </div>
+          <div class="kp-note">One key for all tools in this studio.</div>
         </div>
         <div id="dashCats"><!-- category sections built by JS from the same data array --></div>
         <h2>COMING SOON</h2>
@@ -448,6 +516,61 @@ function activate(id) {
 document.getElementById("mfNoteX").addEventListener("click", () => mfNote.classList.remove("on"));
 const startHash = (location.hash || "#dashboard").slice(1);
 activate(MODULES.some(m => m.id === startHash) ? startHash : "dashboard");
+
+/* ---- one Gemini key for every tool ----
+   Save once here; the value is written to both localStorage slots the
+   tools already read, so every module picks the same key up. The full
+   key is never rendered — only a masked "Saved ••••1234" state. */
+const KEY_SLOTS = ["vf_gemini_key", "psd_studio_pro_gemini_key_v2"];
+const keyInput = document.getElementById("keyInput");
+const keyState = document.getElementById("keyState");
+const keySaveBtn = document.getElementById("keySave");
+const keyRemoveBtn = document.getElementById("keyRemove");
+const keyBtn = document.getElementById("keyBtn");
+function storedKey() {
+  try {
+    for (const s of KEY_SLOTS) { const v = localStorage.getItem(s); if (v) return v; }
+  } catch (e) {}
+  return "";
+}
+function refreshKeyUI() {
+  const v = storedKey();
+  if (v) {
+    keyState.textContent = "Saved ••••" + v.slice(-4);
+    keyState.classList.add("on");
+    keyRemoveBtn.style.display = "";
+    keyInput.placeholder = "Paste a new key to replace the saved one";
+    if (keyBtn) keyBtn.classList.add("has-key");
+  } else {
+    keyState.textContent = "Not saved";
+    keyState.classList.remove("on");
+    keyRemoveBtn.style.display = "none";
+    keyInput.placeholder = "Paste your Gemini API key";
+    if (keyBtn) keyBtn.classList.remove("has-key");
+  }
+}
+keySaveBtn.addEventListener("click", () => {
+  const v = keyInput.value.trim();
+  if (!v) { keyInput.focus(); return; }
+  try { KEY_SLOTS.forEach(s => localStorage.setItem(s, v)); } catch (e) {}
+  keyInput.value = "";
+  refreshKeyUI();
+});
+keyRemoveBtn.addEventListener("click", () => {
+  try { KEY_SLOTS.forEach(s => localStorage.removeItem(s)); } catch (e) {}
+  keyInput.value = "";
+  refreshKeyUI();
+});
+keyInput.addEventListener("keydown", e => { if (e.key === "Enter") keySaveBtn.click(); });
+if (keyBtn) keyBtn.addEventListener("click", () => {
+  activate("dashboard");
+  setTimeout(() => {
+    const p = document.getElementById("keyPanel");
+    if (p) p.scrollIntoView({ behavior: "smooth", block: "center" });
+    keyInput.focus();
+  }, 60);
+});
+refreshKeyUI();
 </script>
 </body>
 </html>
