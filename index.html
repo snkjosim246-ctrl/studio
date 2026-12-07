@@ -228,6 +228,28 @@
   }
   .kp-remove:hover{background:#fdf0ef}
   .kp-note{font-size:12px; color:#9a9eac; margin-top:10px}
+  /* ============ TOPBAR API KEY (front, right corner) ============ */
+  .keywrap{position:relative; flex:0 0 auto}
+  .tb-key{
+    display:flex; align-items:center; gap:8px; cursor:pointer; font:inherit;
+    font-size:13px; font-weight:600; color:var(--ink);
+    background:#fff; border:1px solid #d8dae1; border-radius:9px; padding:8px 13px;
+    transition:border-color .15s, background .15s;
+  }
+  .tb-key:hover{border-color:var(--gold2); background:#fffdf6}
+  .tb-key svg{width:16px; height:16px; color:var(--gold2)}
+  .tb-key .kdot{width:8px; height:8px; border-radius:50%; background:#c3c6cf; flex:0 0 8px}
+  .tb-key.has-key .kdot{background:var(--gold)}
+  .keydrop{
+    position:absolute; right:0; top:calc(100% + 10px); width:350px; max-width:calc(100vw - 24px);
+    background:#fff; border:1px solid var(--card-line); border-radius:14px; z-index:60;
+    box-shadow:0 18px 44px rgba(23,24,29,.2), 0 3px 8px rgba(23,24,29,.08);
+    padding:16px 17px;
+  }
+  .keydrop .kd-head{display:flex; align-items:center; gap:10px}
+  .keydrop .kd-head h3{font-size:14.5px; font-weight:700}
+  .keydrop .kd-head .kp-state{margin-left:auto}
+  .keydrop .kd-sub{font-size:12.5px; color:var(--ink-dim); margin:5px 0 12px; line-height:1.5}
   /* sidebar footer key button */
   .key-btn{
     margin-left:auto; flex:0 0 36px; width:36px; height:36px; border-radius:10px; cursor:pointer;
@@ -267,6 +289,7 @@
     .welcome{flex-wrap:wrap; padding:18px}
     .welcome .chips{margin-left:0; flex-direction:row; align-items:center}
     .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+    .keydrop{position:fixed; left:10px; right:10px; width:auto; top:58px}
     .kp-row{flex-wrap:wrap}
     .kp-row input{flex:1 1 100%}
     .kp-state{white-space:normal}
@@ -320,6 +343,25 @@
       <div class="ttl" id="topTitle">Dashboard</div>
     </div>
     <div class="sp"></div>
+    <div class="keywrap">
+      <button class="tb-key" id="tbKeyBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Gemini API Key">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9.5-9.5"/><path d="M15.5 7.5 19 11"/><path d="M18 4.5 21 7.5"/></svg>
+        <span>API Key</span>
+        <span class="kdot" id="tbKeyDot"></span>
+      </button>
+      <div class="keydrop" id="keyDrop" hidden>
+        <div class="kd-head">
+          <h3>Gemini API Key</h3>
+          <span class="kp-state" id="keyStateTop">Not saved</span>
+        </div>
+        <p class="kd-sub">One key for all tools in this studio.</p>
+        <div class="kp-row">
+          <input type="password" id="keyInputTop" placeholder="Paste your Gemini API key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gemini API key">
+          <button class="kp-save" id="keySaveTop" type="button">Save</button>
+          <button class="kp-remove" id="keyRemoveTop" type="button" style="display:none">Remove</button>
+        </div>
+      </div>
+    </div>
     <div class="live-pill" id="livePill"><i></i>10 tools live</div>
     <a class="open-btn" id="openBtn" href="#" target="_blank" rel="noopener">
       Open in full tab
@@ -657,6 +699,12 @@ const keyState = document.getElementById("keyState");
 const keySaveBtn = document.getElementById("keySave");
 const keyRemoveBtn = document.getElementById("keyRemove");
 const keyBtn = document.getElementById("keyBtn");
+const keyInputTop = document.getElementById("keyInputTop");
+const keyStateTop = document.getElementById("keyStateTop");
+const keySaveTopBtn = document.getElementById("keySaveTop");
+const keyRemoveTopBtn = document.getElementById("keyRemoveTop");
+const tbKeyBtn = document.getElementById("tbKeyBtn");
+const keyDrop = document.getElementById("keyDrop");
 function storedKey() {
   try {
     for (const s of KEY_SLOTS) { const v = localStorage.getItem(s); if (v) return v; }
@@ -665,33 +713,47 @@ function storedKey() {
 }
 function refreshKeyUI() {
   const v = storedKey();
-  if (v) {
-    keyState.textContent = "Saved ••••" + v.slice(-4);
-    keyState.classList.add("on");
-    keyRemoveBtn.style.display = "";
-    keyInput.placeholder = "Paste a new key to replace the saved one";
-    if (keyBtn) keyBtn.classList.add("has-key");
-  } else {
-    keyState.textContent = "Not saved";
-    keyState.classList.remove("on");
-    keyRemoveBtn.style.display = "none";
-    keyInput.placeholder = "Paste your Gemini API key";
-    if (keyBtn) keyBtn.classList.remove("has-key");
+  const label = v ? "Saved \u2022\u2022\u2022\u2022" + v.slice(-4) : "Not saved";
+  const ph = v ? "Paste a new key to replace the saved one" : "Paste your Gemini API key";
+  for (const st of [keyState, keyStateTop]) {
+    st.textContent = label;
+    st.classList.toggle("on", !!v);
   }
+  for (const rb of [keyRemoveBtn, keyRemoveTopBtn]) rb.style.display = v ? "" : "none";
+  for (const inp of [keyInput, keyInputTop]) inp.placeholder = ph;
+  if (keyBtn) keyBtn.classList.toggle("has-key", !!v);
+  if (tbKeyBtn) tbKeyBtn.classList.toggle("has-key", !!v);
 }
-keySaveBtn.addEventListener("click", () => {
-  const v = keyInput.value.trim();
-  if (!v) { keyInput.focus(); return; }
+function saveKeyFrom(input) {
+  const v = input.value.trim();
+  if (!v) { input.focus(); return; }
   try { KEY_SLOTS.forEach(s => localStorage.setItem(s, v)); } catch (e) {}
   keyInput.value = "";
+  keyInputTop.value = "";
   refreshKeyUI();
-});
-keyRemoveBtn.addEventListener("click", () => {
+}
+function removeKey() {
   try { KEY_SLOTS.forEach(s => localStorage.removeItem(s)); } catch (e) {}
   keyInput.value = "";
+  keyInputTop.value = "";
   refreshKeyUI();
-});
+}
+keySaveBtn.addEventListener("click", () => saveKeyFrom(keyInput));
+keySaveTopBtn.addEventListener("click", () => saveKeyFrom(keyInputTop));
+keyRemoveBtn.addEventListener("click", removeKey);
+keyRemoveTopBtn.addEventListener("click", removeKey);
 keyInput.addEventListener("keydown", e => { if (e.key === "Enter") keySaveBtn.click(); });
+keyInputTop.addEventListener("keydown", e => { if (e.key === "Enter") keySaveTopBtn.click(); });
+/* topbar dropdown: open/close, closes on outside click or Escape */
+function setDrop(open) {
+  keyDrop.hidden = !open;
+  tbKeyBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) setTimeout(() => keyInputTop.focus(), 30);
+}
+tbKeyBtn.addEventListener("click", e => { e.stopPropagation(); setDrop(keyDrop.hidden); });
+keyDrop.addEventListener("click", e => e.stopPropagation());
+document.addEventListener("click", () => { if (!keyDrop.hidden) setDrop(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !keyDrop.hidden) setDrop(false); });
 if (keyBtn) keyBtn.addEventListener("click", () => {
   activate("dashboard");
   setTimeout(() => {
