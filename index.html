@@ -106,28 +106,6 @@
   .spin{width:34px;height:34px;border-radius:50%;border:3.5px solid #e6e7ec;border-top-color:var(--gold2);
     animation:sp 0.8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
-  /* metaforge mini notice */
-  .mf-note{
-    position:absolute; top:10px; right:12px; z-index:4; display:none; align-items:center; gap:8px;
-    background:rgba(23,24,29,.92); color:#fff; font-size:12px; padding:7px 8px 7px 12px; border-radius:9px;
-    box-shadow:0 6px 18px rgba(0,0,0,.25);
-  }
-  .mf-note.on{display:flex}
-  .mf-note a{color:#0c2416; background:var(--green); font-weight:700; text-decoration:none;
-    padding:4px 10px; border-radius:6px; font-size:12px}
-  .mf-note button{background:transparent;border:0;color:#b9bdc9;cursor:pointer;font-size:14px;padding:0 3px}
-  /* metaforge fallback card */
-  .fallback{display:none; height:100%; align-items:center; justify-content:center; background:#fbfbfc; padding:24px}
-  .fallback.on{display:flex}
-  .fallback .fcard{max-width:430px; text-align:center; background:#fff; border:1px solid var(--card-line);
-    border-radius:16px; padding:34px 30px; box-shadow:0 8px 26px rgba(23,24,29,.08)}
-  .fallback .fic{width:58px;height:58px;margin:0 auto 14px;border-radius:16px;background:#fdf3dd;
-    display:flex;align-items:center;justify-content:center;color:var(--gold2)}
-  .fallback .fic svg{width:30px;height:30px}
-  .fallback h3{font-size:18px; margin-bottom:8px}
-  .fallback p{font-size:13.5px; color:var(--ink-dim); line-height:1.55; margin-bottom:18px}
-  .fallback a{display:inline-block; background:#17181d; color:#fff; text-decoration:none; font-weight:600;
-    font-size:13.5px; padding:11px 20px; border-radius:9px}
   /* ============ DASHBOARD ============ */
   .dash{overflow-y:auto; height:100%; padding:26px 28px 30px; background:#fbfbfc}
   .welcome{
@@ -333,11 +311,6 @@
 
       <!-- iframe views are created here by JS -->
       <div class="loader" id="loader"><div class="spin"></div><div id="loaderTxt">Loading&hellip;</div></div>
-      <div class="mf-note" id="mfNote">
-        <span>Metadata Generator not showing?</span>
-        <a href="https://metaforge-studio.tiiny.site/" target="_blank" rel="noopener">Open it</a>
-        <button id="mfNoteX" aria-label="Dismiss">&times;</button>
-      </div>
     </div>
   </div>
 </div>
@@ -376,7 +349,7 @@ const MODULES = [
    url:"https://snkjosim246-ctrl.github.io/calendar-generator/", tint:"#fdeeda", tc:"#96660f",
    desc:"Full 12-month calendar sets from one prompt — exact dates, vector files."},
   {id:"metaforge", name:"Metadata Generator", icon:"forge", group:"Stock Tools",
-   url:"https://metaforge-studio.tiiny.site/", tint:"#e6e0fa", tc:"#51389e",
+   url:"https://snkjosim246-ctrl.github.io/metadata-generator/", tint:"#e6e0fa", tc:"#51389e",
    desc:"Stock titles, descriptions and exactly 45 keywords for your uploads."},
   {id:"flow", name:"Motion Video Generator", icon:"flow", group:"Optimization & Video",
    url:"https://snkjosim246-ctrl.github.io/flow-studio/", tint:"#d8ecfb", tc:"#155e8a",
@@ -396,7 +369,6 @@ const openBtn = document.getElementById("openBtn");
 const livePill = document.getElementById("livePill");
 const loader = document.getElementById("loader");
 const loaderTxt = document.getElementById("loaderTxt");
-const mfNote = document.getElementById("mfNote");
 const views = { dashboard: document.getElementById("view-dashboard") };
 let current = null;
 
@@ -467,24 +439,7 @@ function ensureView(m) {
   f.addEventListener("load", () => {
     loaded = true;
     if (current === m.id) loader.classList.remove("on");
-    if (m.id === "metaforge") setTimeout(() => { if (current === "metaforge") mfNote.classList.add("on"); }, 2500);
   });
-  if (m.id === "metaforge") {
-    /* Fallback: if the frame never loads (framing refused), offer the launch card */
-    setTimeout(() => {
-      if (!loaded) {
-        sec.innerHTML = "";
-        const fb = document.createElement("div");
-        fb.className = "fallback on";
-        fb.innerHTML = '<div class="fcard"><div class="fic">' + IC.forge + '</div>' +
-          '<h3>Metadata Generator</h3>' +
-          '<p>The Metadata Generator lives on its own site and could not be framed inside the studio. Open it in a full tab — it works exactly the same there.</p>' +
-          '<a href="' + m.url + '" target="_blank" rel="noopener">Open Metadata Generator</a></div>';
-        sec.appendChild(fb);
-        if (current === "metaforge") loader.classList.remove("on");
-      }
-    }, 6000);
-  }
   return sec;
 }
 function activate(id) {
@@ -492,7 +447,6 @@ function activate(id) {
   current = m.id;
   MODULES.forEach(x => x.navEl && x.navEl.classList.toggle("active", x.id === m.id));
   Object.entries(views).forEach(([k, v]) => v.classList.toggle("active", k === m.id));
-  mfNote.classList.remove("on");
   if (m.id === "dashboard") {
     topTitle.textContent = "Dashboard";
     openBtn.style.display = "none"; livePill.style.display = "flex";
@@ -506,14 +460,10 @@ function activate(id) {
       loaderTxt.textContent = "Loading " + m.name + "…";
       loader.classList.add("on");
     }
-    if (m.id === "metaforge" && views[m.id].dataset && views[m.id].querySelector("iframe")) {
-      setTimeout(() => { if (current === "metaforge") mfNote.classList.add("on"); }, 3500);
-    }
   }
   try { history.replaceState(null, "", "#" + m.id); } catch (e) {}
   document.querySelector(".main").scrollTop = 0;
 }
-document.getElementById("mfNoteX").addEventListener("click", () => mfNote.classList.remove("on"));
 const startHash = (location.hash || "#dashboard").slice(1);
 activate(MODULES.some(m => m.id === startHash) ? startHash : "dashboard");
 
